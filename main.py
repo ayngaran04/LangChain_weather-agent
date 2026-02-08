@@ -9,12 +9,20 @@ from langchain.agents import create_agent
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.tools import tool , ToolRuntime
 from langgraph.checkpoint.memory import InMemorySaver
-
+from langchain_community.vectorstores import FAISS
 load_dotenv()
+
+
+
+
+
+
+
 
 @dataclass
 class Context:
     user_id: str
+
 
 @dataclass
 class ResponseFormat:
@@ -22,6 +30,7 @@ class ResponseFormat:
     temperature_celsius: float
     temperature_fahrenheit: float
     humidity: float
+
 
 @tool('locate_user', description='Look up users city based on the context')
 def locate_user(runtime:ToolRuntime[Context]):
@@ -34,21 +43,19 @@ def locate_user(runtime:ToolRuntime[Context]):
             return "Unknown"
 
 
-
-
 @tool('get_weather', description='Get the weather for a specific city', return_direct=False)
 def get_weather(city: str):
     response = requests.get(f'https://wttr.in/{city}?format=j1')
     return response.json()
 
 
-
 model = ChatGoogleGenerativeAI(
     model="gemini-2.5-flash", temperature=0.3,
     google_api_key=os.getenv("GOOGLE_API_KEY")
 )
-checkpointer = InMemorySaver()
 
+
+checkpointer = InMemorySaver()
 
 
 agent = create_agent(
@@ -71,6 +78,7 @@ response = agent.invoke({
     config=config,
     context=Context(user_id="user1")
 )
+
 
 print(response['structured_response'])
 print(response['structured_response'].summary)
